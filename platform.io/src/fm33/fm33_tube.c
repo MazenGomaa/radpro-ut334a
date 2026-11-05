@@ -32,8 +32,44 @@ struct
     uint32_t previousTimerCount;
 } tubeHardware;
 
+// DIAGNOSTIC (pulse-width check, not for release): COMP2 on both edges, each pulse timed from its rising to
+// its falling edge with BSTIM32 (1 us). Read over SWD: widthHist[i] = pulses of width 2i..2i+1 us (last bin:
+// >= 254 us), shortCount = falling edge with no rising edge seen (pulse shorter than the IRQ latency),
+// ring = last 256 events {rise time us, width us (0: short, 0xFFFFFFFF: falling edge missed)}.
+#define TUBE_DIAG_MAGIC 0x44494147
+#define TUBE_DIAG_BINS 128
+#define TUBE_DIAG_RING 256
+
+struct
+{
+    uint32_t magic;
+    uint32_t risingCount;
+    uint32_t fallingCount;
+    uint32_t shortCount;
+    uint32_t missedFallCount;
+    uint32_t ringIndex;
+    uint32_t risePending;
+    uint32_t riseTime;
+    uint32_t widthHist[TUBE_DIAG_BINS];
+    struct
+    {
+        uint32_t riseTime;
+        uint32_t width;
+    } ring[TUBE_DIAG_RING];
+} volatile tubeDiag;
+
+static void pushTubeDiag(uint32_t riseTime, uint32_t width)
+{
+    uint32_t i = tubeDiag.ringIndex;
+    tubeDiag.ring[i % TUBE_DIAG_RING].riseTime = riseTime;
+    tubeDiag.ring[i % TUBE_DIAG_RING].width = width;
+    tubeDiag.ringIndex = i + 1;
+}
+
 void initTubeHardware(void)
 {
+    tubeDiag.magic = TUBE_DIAG_MAGIC;
+
     // Pulse timer: BSTIM32 on APBCLK, 1 MHz, free running
     set_bits(RCC->PCLKCR4, RCC_PCLKCR4_BT_PCE_Msk);
     modify_bits(RCC->OPCCR2, RCC_OPCCR2_BTCKE_Msk | RCC_OPCCR2_BTCKS_Msk, RCC_OPCCR2_BTCKE_Msk);
@@ -48,7 +84,7 @@ void initTubeHardware(void)
     gpio_setup_analog(TUBE_DET_PORT, TUBE_DET_PIN);
     TUBE_DET_COMP->CR = 0b11 << COMP2_CR_V2NSEL_Pos;
     COMP->ICR = COMP_COMMON_ICR_CMP2DF_Msk |
-                (0b01 << COMP_COMMON_ICR_CMP2SEL_Pos) |
+                (0b00 << COMP_COMMON_ICR_CMP2SEL_Pos) | // DIAGNOSTIC: both edges
                 COMP_COMMON_ICR_CMP2IE_Msk;
 
     NVIC_SetPriority(TUBE_DET_IRQ, 0);
@@ -113,7 +149,35 @@ void TUBE_DET_IRQ_HANDLER(void)
     // As stock (0x2750): count only if the comparator output is still high. A GM pulse stays above the
     // threshold for about 45 us; spikes gone before the ISR runs (mains hum through the hand) are dropped
     if (!get_bits(TUBE_DET_COMP->CR, COMP2_CR_CMP2O_Msk))
+    {
+        // DIAGNOSTIC: falling edge
+        tubeDiag.fallingCount++;
+        if (tubeDiag.risePending)
+        {
+            uint32_t width = timerCount - tubeDiag.riseTime;
+            uint32_t bin = width / 2;
+            tubeDiag.widthHist[bin < TUBE_DIAG_BINS ? bin : TUBE_DIAG_BINS - 1]++;
+            pushTubeDiag(tubeDiag.riseTime, width);
+            tubeDiag.risePending = 0;
+        }
+        else
+        {
+            tubeDiag.shortCount++;
+            pushTubeDiag(timerCount, 0);
+        }
+
         return;
+    }
+
+    // DIAGNOSTIC: rising edge (a second rising edge without a falling one: the falling edge was missed)
+    tubeDiag.risingCount++;
+    if (tubeDiag.risePending)
+    {
+        tubeDiag.missedFallCount++;
+        pushTubeDiag(tubeDiag.riseTime, 0xffffffff);
+    }
+    tubeDiag.risePending = 1;
+    tubeDiag.riseTime = timerCount;
 
     tubePulseCount++;
 
