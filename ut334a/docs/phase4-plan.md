@@ -6,8 +6,8 @@ background, 0.08–0.09 µSv/h), pulse click + LED, alert LED, all screens, brig
 flash saves, power-off fully dark, display sleep, charging icon with USB while on, charging LED held while off
 (off on unplug; off with a full battery), USB auto power-on on plug-in. Log: `docs/ut334a-notes.md`.
 
-**On the unit now:** fork `65d937a` (flashed 2026-10-28, image 49d36b88…: auto shutdown + Gray unit on top of `ad932fc`, image 15eec4ab…: serial on UART5 PD0/PD1, RTC invalid-date fix,
-`ALERT_WAKES_DISPLAY` on top of `91b25e6`; earlier image
+**On the unit now:** fork `990acf3` (flashed 2026-10-28, image 49d36b88…: auto shutdown + Gray unit on top of `e3d48fd`, image 15eec4ab…: serial on UART5 PD0/PD1, RTC invalid-date fix,
+`ALERT_WAKES_DISPLAY` on top of `79c7483`; earlier image
 b4674e27…; settings were reset by the full erase): the off-state fix (keys while off after 5 s, USB
 re-plug charging screen), the stock-style **Overview** screen (rate large + Average + Cumulative rows; OK cycles
 Average/Cumulative → Max + secondary-unit rate → bar), Up/Down = Overview ↔ History, Reset clears
@@ -30,22 +30,22 @@ released at tick 1300).
 `tools/fm33_flash.sh flash <signed.bin> --erase-it --no-nrst` (~6 min). If it reports the controller key-locked,
 nothing was erased: battery off 5 s, retry.
 
-**Next:** nothing pending. Final build U4 = fork `99552fe` (flashed 2026-11-05). Bluetooth add-on dropped; the
+**Next:** nothing pending. Final build U4 = fork `4e50c23` (flashed 2026-11-05). Bluetooth add-on dropped; the
 50 Hz hum on a charging laptop's USB is a known hardware issue handled by a usage rule (`ut334a-notes.md` 2026-11-06).
 
 Remaining work (user 2026-10-27: after these two the project is closed). Stop for confirmation after each:
-1. **Step 9: done 2026-10-28** (auto shutdown + Gray unit flashed, `65d937a`; Schedule, Records, ICRP page not
+1. **Step 9: done 2026-10-28** (auto shutdown + Gray unit flashed, `990acf3`; Schedule, Records, ICRP page not
    wanted by the user). Original note (from `analysis/ghidra/strings.txt`, see notes 2026-10-27): quick
    ones first, **auto shutdown after N hours** and the **µGy unit label**; then, if the user wants them,
    Schedule (start delay + timed measurement), on-screen Records (10 sessions), ICRP info page. Code + emulator,
    then one flash for all of it (settings reset by the erase: set theme/alarm/time zone again; clock can be set
    over serial `SET deviceTime <unix UTC>` or over SWD).
-2. **Step 5: done 2026-11-01** (divider 0.55, flashed with silent off-state keys and OK-only wake, `5531898`;
+2. **Step 5: done 2026-11-01** (divider 0.55, flashed with silent off-state keys and OK-only wake, `35a5c5b`;
    bench OK). Original note: needs a lower battery. Rad Pro 4.073 V vs meter 4.029 V (+1.1 %)
    at the first point; second point (3.6–3.9 V, USB out, Settings → Statistics → Battery vs meter across the
    battery), then `PWR_BAT_SCALE_FACTOR` (divider 0.5438 → ≈ 0.5497 if it is a pure scale error), flash, close.
 
-Done this session (2026-10-27): flashed `91b25e6` and bench-checked the off-state fix, Overview and 3 min History;
+Done this session (2026-10-27): flashed `79c7483` and bench-checked the off-state fix, Overview and 3 min History;
 alarm from display sleep fixed (`ALERT_WAKES_DISPLAY`, acknowledge = Left held 1 s); off-state current 3–8 µA
 (on ≈ 40 mA, alarm peak ≤ 365 mA); settings survive a battery disconnect, RTC survives short ones (board
 capacitance), invalid RTC → 2025-01-01 at power-on (verified); serial moved to **UART5 PD0/PD1 (QFN 30/31)** and

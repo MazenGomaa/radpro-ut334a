@@ -31,7 +31,7 @@ On the **UNI-T UT334A**, Rad Pro lets you:
 
 ### UT334A port status
 
-Tested on one unit (last update 2026-11-06, fork commit `99552fe`, the recommended build; later commits on this
+Tested on one unit (last update 2026-11-06, fork commit `4e50c23`, the recommended build; later commits on this
 branch only change documentation or revert an experiment):
 
 * Working: boot and power on/off, keys, GM counting, pulse click and LED, alert LED and alarm tone (also from

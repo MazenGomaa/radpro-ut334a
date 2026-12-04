@@ -169,7 +169,7 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   Rad Pro ≈ 71 k ops ≈ 4.5 min, stock restore ≈ 317 k ops ≈ 20 min (within the script's 30 min timeout).
 
 ## 2026-10-25: bench step 2, build and sign OK
-- Clean build `uni-t-ut334a-en` (fork commit 2b93cba): RAM 11 940 B, flash 47 292 B. Note: in Git Bash `pio` is
+- Clean build `uni-t-ut334a-en` (fork commit db1b02a): RAM 11 940 B, flash 47 292 B. Note: in Git Bash `pio` is
   not on PATH; use `~/.platformio/penv/Scripts/pio`.
 - Signed from a scratch dir: `radpro-uni-t-ut334a-en-3.1.2test2.bin`, 131 072 B,
   SHA-256 `838e1615bb021023…837b`. Vectors: SP 0x20006000, Reset 0x000053A5; 0x20 = STATES_BASE 0x20000,
@@ -266,8 +266,8 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   parked + DeepSleep at 5.4 s → OK held at 7 s → supply on + reset at 8.0 s, SLPOUT 120 ms later, clean frame.
 - Still to measure: off-state current with a meter in series with the battery (stock lasted months).
 
-## 2026-10-26: fork aac7617 flashed
-- Rebuilt `uni-t-ut334a-en` at fork `aac7617`, signed (image SHA-256 afc69f63…). Emulator: boot → off →
+## 2026-10-26: fork c466b44 flashed
+- Rebuilt `uni-t-ut334a-en` at fork `c466b44`, signed (image SHA-256 afc69f63…). Emulator: boot → off →
   DeepSleep → OK held at 7 s → wake, 4 flash operations, 0 key-error locks, clean frame after wake.
 - Dryrun `--no-nrst`: unprotected, FLS_ISR 0. Flash after "erase it": 512 pages erased, 11 955 words,
   VERIFY OK (256 KB readback b2e3d576…), reset and run. Bench checks of step 1 to follow.
@@ -287,7 +287,7 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   The counter is incremented in `measurement_tick` (capped at 350), most likely once per 1.95 s window →
   ≈ 10 min of ≥ 4.1 V before "Battery Full" (per-step instead would be ≈ 30 s; nesting not fully certain).
   Our `isBatteryCharging()` drops as soon as one 5 s re-read is ≥ 4.1 V.
-- Fix (fork `7250c07`): `isBatteryCharging()` now latches as stock: on with USB below 4.1 V, off when USB
+- Fix (fork `6fdb74e`): `isBatteryCharging()` now latches as stock: on with USB below 4.1 V, off when USB
   is removed or after `PWR_BAT_CHARGING_HOLD_TICKS` (600 s) of readings at or above 4.1 V. Used by the
   off-state LED and Rad Pro's charging icon. No DeepSleep while on USB, so SysTick times the hold.
 - `fw_emu.py`: `EMU_USB=tick` (PA9 high), `EMU_BAT=tick:raw` (IN9 step; 2640 ≈ 3.9 V, 2830 ≈ 4.18 V).
@@ -311,7 +311,7 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   PLL restarted once on leaving the off loop instead of after every RTC 1 s wake (port-only overhead; stock
   does not wake every second). Emulator: 1633 sleep entries 5.37–7.0 s, BORCR 0x0F/0x0E around each, PLL
   restarted only at 7.0 s (OK held), clean frame after wake, 0 key-error locks. Not flashed; off-state current
-  still to measure (bench step 2). Fork commit `ca3f85a`.
+  still to measure (bench step 2). Fork commit `5b82b49`.
 - Stock has no energy (source) correction: only the three rate bands and C1/C2. With Rad Pro's default source
   (Cs-137, factor 1.0) the UT334A preset behaves as stock; the copied M4011 factors apply only to other sources.
 
@@ -368,15 +368,15 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   diff). Restored; edit shared files with Python keeping CRLF.
 - Fixed 5 s averaging idea dropped (user decision): at ≈ 9 cpm background a 5 s window holds < 1 count, so the
   reading would jump between 0 and ≈ 1.6 µSv/h; Rad Pro's adaptive fast averaging already covers strong sources.
-- Committed: fork `0954b16` (charging screen while off, low battery 3.35 V / 100 s, README shared-code table).
+- Committed: fork `be2e850` (charging screen while off, low battery 3.35 V / 100 s, README shared-code table).
   Release build (en) checked: RAM 11964 B, flash 48460 B. Next to flash after "erase it".
 
-## 2026-10-26: fork 0954b16 flashed
-- Rebuilt `uni-t-ut334a-en` at fork `acc8b3a` (= `0954b16` + docs), signed (image SHA-256 c234f030…). Emulator:
+## 2026-10-26: fork be2e850 flashed
+- Rebuilt `uni-t-ut334a-en` at fork `c4ad650` (= `be2e850` + docs), signed (image SHA-256 c234f030…). Emulator:
   boot → off (DeepSleep at 5.4 s) → OK held at 7 s → clean measurement screen, 0 key-error locks.
 - Dry run clean (UNPROTECTED, FLS not locked), then flashed on battery with `--no-nrst`: 512 pages erased,
   12166 words programmed, VERIFY OK (readback 3b7e26a6…). Bench checks of the new features still to do.
-- Bench, `0954b16`: boots and counts; USB in while on → charging icon; off with USB in → green LED stays on
+- Bench, `be2e850`: boots and counts; USB in while on → charging icon; off with USB in → green LED stays on
   (not yet off after the hold); USB out while off → LED off at once; **USB back in while off → LED on, but no
   charging screen** until a key is pressed.
 - Cause (from the code, not confirmed on the unit): the USB plug-in edge is detected only in the 1 s
@@ -437,7 +437,7 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   no stock restore just to look (restore ≈ 23 min, return needs a manual NRST hold; a patched SWD-on stock image
   was judged riskier than holding NRST once).
 
-## 2026-10-27: fork 91b25e6 flashed (off-state fix + Overview + 3 min History)
+## 2026-10-27: fork 79c7483 flashed (off-state fix + Overview + 3 min History)
 - Rebuilt `uni-t-ut334a-en` (RAM 12184 B, flash 48976 B), signed image SHA-256 7bdcbd40…01d2b4. Emulator (real
   DeepSleep): key at 8.0 s while off → backlight 8.55 s; USB 7 s / out 16 s / in 19 s → backlight 20.25 s;
   OK held 7 s → power-on, Overview shown; 0 key-error locks.
@@ -464,12 +464,12 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   to 10 s (`settings+12`, bits 7-9 = 0) to shorten it. Settings layout (ARM bitfields, no container straddling):
   word 1 bits 4-7 rateAlarm (index 1 = lowest), bit 18 alertSound, bit 22 alertDisplayFlash.
 - On the unit: rate alarm still set to the lowest value; set it back (Settings → Alerts → Rate alarm).
-- Session stopped here (internet out); nothing flashed after 91b25e6.
+- Session stopped here (internet out); nothing flashed after 79c7483.
 
 ## 2026-10-27: alert wakes the display (stock behaviour), flashed
 - User, stock behaviour: display asleep + high radiation → pulse LED blinks with the display dark; when the alarm
   hits, the unit wakes the display and both the tone and the pulse LED run.
-- Emulator, alert from display sleep on 91b25e6: GPTIM0_CCR1 tone 250 ms every second, PB10 DFS/FCR and
+- Emulator, alert from display sleep on 79c7483: GPTIM0_CCR1 tone 250 ms every second, PB10 DFS/FCR and
   RCC_PCLKCR4 GT0 untouched by the backlight re-init each flash → the register side is correct; the silence is
   on the hardware side during the per-flash panel wake (cause not identified).
 - Fork change (not committed): `ALERT_WAKES_DISPLAY` (UT334A only): `triggerAlert()` calls
@@ -483,7 +483,7 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   alert is pending only clears alertPending); the hold works. Stock acknowledgement not remembered; user keeps
   the Rad Pro behaviour. Alarm step closed.
 
-## 2026-10-27: battery current (fork 383dc38, meter in series with battery +)
+## 2026-10-27: battery current (fork c5b6117, meter in series with battery +)
 - Off (DeepSleep, BOR off): **3–8 µA** (the higher values = the 1 s RTC wake-ups). Close to the datasheet ≈ 2 µA;
   no leak path while off. Step closed.
 - On, idle (display on): ≈ 40 mA. During an alarm: up to ≈ 365 mA peak (8002A driving the speaker with the
@@ -535,8 +535,8 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   2026-10-27 20:15:34; time zone setting is UTC after the erase.
 
 ## 2026-10-27: end of fourth session
-- Pushed: fork `ad932fc` (public, branch ut334a; checked: no backup/analysis/binaries in the new commits) and the
-  private workspace. On the unit: `ad932fc` (image 15eec4ab…).
+- Pushed: fork `e3d48fd` (public, branch ut334a; checked: no backup/analysis/binaries in the new commits) and the
+  private workspace. On the unit: `e3d48fd` (image 15eec4ab…).
 - User decisions: step 6 (GM calibration) dropped: only an Am-241 smoke-detector source (no known dose rate),
   no reference meter. Remaining: step 9 (stock features, auto shutdown + µGy first), then step 5 (battery
   calibration) as the final step; after that the project is closed. Next session starts with step 9.
@@ -557,7 +557,7 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   emulator with OK held (`key_mask 0x400`, release 1300), else it powers off at tick ≈ 5000.
 - Emulator: Overview shows µGy/h, Average µGy/h, Cumulative µGy. Auto shutdown 1 h with the counter poked to 3590 s
   at tick 4000: DeepSleep at tick 14370 (≈ 10 s). With USB in, or setting Off: no shutdown in 20 s.
-- Flashed 2026-10-28: fork `65d937a` (en, image 49d36b88…), dry run OK (UID 060808091B04FF0A0066003E, unprotected),
+- Flashed 2026-10-28: fork `990acf3` (en, image 49d36b88…), dry run OK (UID 060808091B04FF0A0066003E, unprotected),
   512 pages erased, 12455 words, VERIFY OK, `--no-nrst`, battery power. Settings reset by the erase.
 - Bench (user): boots, Gray unit works, "everything works fine". Auto shutdown kept as flashed (default Off), no
   bench test (user choice). Step 9 closed (Schedule, Records, ICRP page not wanted). Remaining: step 5.
@@ -567,7 +567,7 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   auto shutdown, strings/fonts), install guide and hardware map serial → UART5 PD0/PD1 (were still UART0).
 - Line endings: the step 9 edit had turned 5 CRLF sources LF (whole-file diffs vs upstream); restored to CRLF
   (content unchanged, image unaffected).
-- User: day-long test of `65d937a` next, issues reported in a new session; then step 5.
+- User: day-long test of `990acf3` next, issues reported in a new session; then step 5.
 
 ## 2026-10-29: step 5, battery calibration, second point
 - User: DMM 3.506 V across the battery vs Settings → Statistics → Battery 3.550 V (USB out). First point
@@ -632,10 +632,10 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   power: 512 pages erased, 12433 words, VERIFY OK. Settings reset by the erase. Bench checks pending.
 - Bench (user, 2026-11-01): "all good, works as described": battery reading vs DMM, short presses of Left /
   Right / OK while off show nothing, OK long press powers on, USB plug-in shows the charging screen.
-  **Step 5 closed.** Fork commit `5531898` (= the flashed image).
+  **Step 5 closed.** Fork commit `35a5c5b` (= the flashed image).
 
 ## 2026-11-01: end of sixth session
-- On the unit: fork `5531898` (battery divider 0.55, keys silent while off, only OK wakes from off).
+- On the unit: fork `35a5c5b` (battery divider 0.55, keys silent while off, only OK wakes from off).
 - Main port closed (steps 5 and 9 done; 6 and 8 dropped). Open, optional: HC-05 Bluetooth add-on,
   `docs/bluetooth-plan.md`. Next for it: H2 continuity check of QFN 22/23 (control pin), H1 HC-05 at 3.5 V,
   user decisions listed in the plan (Data mode after power-on, low battery, menu label, VBAT tap point).
@@ -708,7 +708,7 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   isolated yet. Hypotheses: USB bus activity (SOF every 1 ms once enumerated, 12 MHz crystal) coupling into the
   GM pulse path (PA8) from the 10 cm pair or the module placement; CH340 current on VBUS. Next: one-state tests.
 - SWD live read (read-only, no halt; `tubePulseCount` 0x200005E0, `currentTick` 0x200005DC, `tubeDeadTime`
-  0x200005FC from the 5531898 ELF): before the test, count 7839 at ≈ 696 s uptime (background 9 cpm
+  0x200005FC from the 35a5c5b ELF): before the test, count 7839 at ≈ 696 s uptime (background 9 cpm
   would give ≈ 105) and shortest pulse interval since boot **6 µs** (not a real GM pulse): ≈ 7500 false
   counts happened earlier, in fast bursts.
 - Unplug → plug into PC (no serial app, user): 10 counts in the first 28 s (≈ 21 cpm), 1 in the next 30 s;
@@ -754,7 +754,7 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   explain why it was intermittent. Later test: hold the unit while plugged in, laptop on charger vs on battery.
 
 ## 2026-11-04: end of seventh session
-- On the unit: still fork `5531898` (no firmware change this session). Hardware: internal CH340G USB serial
+- On the unit: still fork `35a5c5b` (no firmware change this session). Hardware: internal CH340G USB serial
   (`ut334a-hardware.md` §7). Bluetooth dropped.
 - Open: overnight soak result; confirm the 50 Hz hum cause (held unit, laptop on charger vs battery); fix
   choice; optional firmware U4 (UART5 off while PA9 low); Android OTG test.
@@ -801,7 +801,7 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   intervals seen (a real GM pulse stays above 0.6 V for ≈ 45–50 µs). **Hypothesis, not tested.**
   Proposed firmware step U5: same CMP2O check in the port ISR. Test: held near the tube on the charger,
   counts with U5 vs without.
-- **Firmware U4 committed, not flashed** (fork `99552fe`, build `uni-t-ut334a-en` OK, bin SHA-256
+- **Firmware U4 committed, not flashed** (fork `4e50c23`, build `uni-t-ut334a-en` OK, bin SHA-256
   `5c12a788…aaf1ac8c`, RAM 12212 B, flash 49604 B; SWD addresses unchanged: `tubePulseCount` 0x200005E0,
   `currentTick` 0x200005DC, `tubeDeadTime` 0x200005FC). Finding: Rad Pro's `updateComm()` already opens UART5
   only while PA9 is high (no `DATA_MODE` in the UT334A env), and `closeComm()` sets PD0/PD1 analog. Gap fixed:
@@ -813,8 +813,8 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   driver against `fm33/`) to find any other leftovers like this, then fix them together.
 
 ## 2026-11-04: end of eighth session
-- On the unit: still fork `5531898`. Committed, not flashed: `99552fe` (U4). Unit disconnected for now.
-- Next: Android OTG tests (user, new session); flash `99552fe` on the next connect; full stock vs port
+- On the unit: still fork `35a5c5b`. Committed, not flashed: `4e50c23` (U4). Unit disconnected for now.
+- Next: Android OTG tests (user, new session); flash `4e50c23` on the next connect; full stock vs port
   comparison; then U5 and other fixes.
 
 ## 2026-11-04 (ninth session): Android OTG test passed
@@ -823,8 +823,8 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   tubePulseCount replies, held near the tube with the phone on battery, replug.
 - Next (user): plan a Flutter Android app for full device control, data logging and later viewing.
 
-## 2026-11-05: U4 flashed (fork `99552fe`)
-- After "erase it": signed en image `7a323b00…88107a4` (signed from the `99552fe` build `5c12a788…`; only header
+## 2026-11-05: U4 flashed (fork `4e50c23`)
+- After "erase it": signed en image `7a323b00…88107a4` (signed from the `4e50c23` build `5c12a788…`; only header
   bytes 0x22/0x25 differ, as usual).
 - First dry run `--no-nrst` failed (ST-Link seen, 3.22 V, "unable to connect to the target"): the **unit was
   powered off** (Rad Pro holds the MCU in DeepSleep, SWD does not answer). With the unit on: unprotected,
@@ -841,10 +841,10 @@ All register values copied from emulating the stock routines (`tools/stock_trace
   7. Unit off, USB unplugged: DMM PD1 (QFN 31) to GND ≈ 0 V (UART5 closed; no back-feed into the CH340G). **Pass**.
   8. Settings reset by the erase: set date/time and the user's settings again. **Done**.
   9. On battery, untouched, a few minutes: background rate plausible (overnight soak 9.25 cpm). **Pass**.
-- 2026-11-06 (user): checks 3–9 all passed. **U4 closed**; on the unit: fork `99552fe`.
+- 2026-11-06 (user): checks 3–9 all passed. **U4 closed**; on the unit: fork `4e50c23`.
 
 ## 2026-11-06: end of tenth session
-- On the unit: fork `99552fe` (U4), bench-checked.
+- On the unit: fork `4e50c23` (U4), bench-checked.
 - Next: full stock vs port comparison (every stock ISR/driver vs `fm33/`), then U5 (CMP2O check) with the other
   findings. Android app: APK 1 awaiting the user's test.
 
@@ -867,7 +867,7 @@ Every stock ISR and driver (`analysis/ghidra/`, disassembly checked where the de
 | 11 | ADC, backlight PWM, tone PWM, SPI 32 MHz, LCD init, RTC init, PA9 EXTI filter, clocks | – | match (SPI polled instead of DMA) | none |
 
 - Comparator filter: CMP2DF = 3 APBCLK samples (≈ 47 ns at 64 MHz), same in both; it does not stop µs spikes.
-- **U5 committed in the fork (`c73979b`)**: `COMPx_IRQHandler` returns before counting if COMP2_CR.CMP2O is low
+- **U5 committed in the fork (`19f1009`)**: `COMPx_IRQHandler` returns before counting if COMP2_CR.CMP2O is low
   (checked in the disassembly: reads 0x4001A874, bit 8). Build `uni-t-ut334a-en` OK, RAM 12212 B, flash 49616 B,
   bin SHA-256 `f2885d56…6c92a`, signed en image `2f954a4f…e77cc1` (only header bytes 0x22/0x25 differ).
   SWD addresses unchanged: `tubePulseCount` 0x200005E0, `currentTick` 0x200005DC, `tubeDeadTime` 0x200005FC.
@@ -891,7 +891,7 @@ Every stock ISR and driver (`analysis/ghidra/`, disassembly checked where the de
   times): untouched bins 0–12 cpm; touched bins 820–2500 cpm (total 1165 counts in 60.4 s). Not lower than the
   ≈ 650 cpm before U5 (different touches, so not a like-for-like number): U5 rejects little or none of the hum.
 
-- Diagnostic build (fork branch `ut334a-diag-pulsewidth`, uncommitted, on top of `c73979b`): COMP2 on both
+- Diagnostic build (fork branch `ut334a-diag-pulsewidth`, uncommitted, on top of `19f1009`): COMP2 on both
   edges (ICR 0x202), `tubeDiag` struct in RAM (0x200007E0, 0xA20 B): rising/falling/short/missed counters,
   128-bin width histogram (2 µs bins), ring of the last 256 events {rise time µs, width µs}. Counting unchanged
   (U5). Build en: RAM 14804 B, flash 49768 B; bin `fe8071cc…465350f`, signed en image `35748c75…4846408`.
@@ -907,11 +907,11 @@ Every stock ISR and driver (`analysis/ghidra/`, disassembly checked where the de
   16 had normal widths (126–202 µs), most at about 20/40/60 ms multiples after a hum pulse (weaker hum crossings;
   two came 0.6 ms after a hum pulse). Estimate: ≈ 70 real counts (9.3 cpm), ≈ 300 hum, a width cutoff at
   ≈ 230 µs would drop ≈ 90 % of the hum, not all of it; the hum that passes looks like a real pulse.
-- Fallback ready: U4 rebuilt from `99552fe` (bin `5c12a788…`, as before), signed en image `7a323b00…88107a4`
+- Fallback ready: U4 rebuilt from `4e50c23` (bin `5c12a788…`, as before), signed en image `7a323b00…88107a4`
   (same as flashed 2026-11-05). User: flash it back if the session limit gets close.
 
 ## 2026-11-06: end of eleventh session
-- On the unit: fork `c73979b` (U5), bench checks pending.
+- On the unit: fork `19f1009` (U5), bench checks pending.
 - Next: U5 bench checks above (hum test is the main one); if hum counts remain, plan a pulse-width check.
 
 ## 2026-11-06 (twelfth session): hum closed as a known hardware issue; U4 is the build to keep
@@ -919,8 +919,8 @@ Every stock ISR and driver (`analysis/ghidra/`, disassembly checked where the de
 - User decision: no firmware filter. The unit is never used for readings while on USB to a laptop on its
   charger, and the Android app (phone OTG, away from mains) has no hum. **Usage rule stays the fix**; documented
   as a known issue in `ut334a-hardware.md` §4/§7, `install-guide.md` (serial section) and the fork README.
-- **U4 (`99552fe`) is the recommended and probably final build.** U5 reverted in the fork (`f2d9c7e`, code
-  identical to `99552fe`). Diagnostic build kept on the local branch `ut334a-diag-pulsewidth` (`e805ee3`), not pushed.
+- **U4 (`4e50c23`) is the recommended and probably final build.** U5 reverted in the fork (`40cce52`, code
+  identical to `4e50c23`). Diagnostic build kept on the local branch `ut334a-diag-pulsewidth` (`10eb340`), not pushed.
 - **Open, important (user 2026-11-06, for a future session):** the comparator says real pulses are 140–187 µs above threshold, the scope (2026-10-25)
   said ≈ 45–50 µs; why is unknown (threshold, comparator input or probe setup?). Listed in `ut334a-hardware.md` §10 #8.
 - **U4 flashed back 2026-11-06** (user said "erase it"): PA9 = 0, dry run `--no-nrst` unprotected, same UID;
@@ -928,5 +928,36 @@ Every stock ISR and driver (`analysis/ghidra/`, disassembly checked where the de
   tick running, pulses counting. Settings reset by the erase (date/time to set when the unit is closed).
 
 ## 2026-11-06: end of twelfth session
-- On the unit: U4 (`99552fe`), the final build. Firmware work closed.
+- On the unit: U4 (`4e50c23`), the final build. Firmware work closed.
 - Next: the pulse-width mismatch (hardware §10 #8, important). Side track: Android app.
+
+## 2026-11-10 (thirteenth session): discussion only, no bench work, nothing flashed
+- Question: could commands export pulse width/height to tell X-ray from beta? **No**: a GM tube gives the same
+  saturated pulse for every particle (height ≈ 2.1 V, width set by tube recovery + RC). Width export is easy (diag
+  build `10eb340` already times both edges) but only useful for diagnostics, and only after §10 #8 is resolved.
+  Height would need an ADC channel on PA8 (unknown, check the datasheet). Not planned.
+- Width does separate the mains hum (460–1000 µs) from real pulses (140–187 µs); that is what the user saw when
+  touching the unit on USB to the laptop on mains. Hum stays closed as a usage rule.
+- Beta vs X-ray with this unit: bare reading vs 3–5 mm acrylic shield (difference ≈ beta), if the tube passes beta (unknown).
+- User idea for the future, not started: a better tube (mica end window) or a new detector built from scratch;
+  energy resolution needs a scintillator + SiPM or a PIN diode with a fast ADC. Noted in hardware §4.
+
+## 2026-11-10: end of thirteenth session
+- On the unit: U4 (`4e50c23`), unchanged. Date/time still not set (unit open on SWD).
+- Open, in order: (1) GM pulse width mismatch, hardware §10 #8 (important); (2) Android app side track
+  (`android-app/CLAUDE.md`, multi-device work committed up to `8ed19b1`); (3) optional: a new detector design (idea only).
+
+## 2026-12-04: folder move and android-app split
+- Project moved to `Desktop\Projects\ut334a_radpro`. Old absolute path in `docs/analysis-tools.md` replaced by
+  `git rev-parse --show-toplevel`.
+- `android-app/` is now its own project and repo, `..\radpro-link` (removed here in `7f217f3`, not pushed).
+  The reference above is historical.
+
+## 2026-12-04: fork history rewritten (privacy)
+- The fork's 37 own commits (`main..ut334a`) had the owner's personal email; rewritten with git-filter-repo
+  `--mailmap` (author now "Mazen Gomaa" with the GitHub noreply address), only on that range, so upstream commits,
+  `main`, tags and the merge-base `c745480` keep their SHAs. File trees are identical; force-pushed `ut334a`,
+  and `ut334a-diag-pulsewidth` pushed for the first time.
+- Every fork commit got a new SHA; the SHAs in these docs were remapped. Main ones: U4 `99552fe` -> `4e50c23`
+  (same tree, same image), `5531898` -> `35a5c5b`, U5 `c73979b` -> `19f1009`, `f2d9c7e` -> `40cce52`,
+  diag `e805ee3` -> `10eb340`. Old history kept in a local bundle outside the repo (not published).
