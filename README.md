@@ -4,6 +4,14 @@
 > experimental: **dump your own unit's stock firmware before flashing** (see the
 > [UT334A installation guide](ut334a/docs/install-guide.md)). Not affiliated with UNI-T or with the upstream Rad Pro
 > project. Upstream: [Gissio/radpro](https://github.com/Gissio/radpro).
+>
+> **Branches in this fork:**
+>
+> | Branch | What it is |
+> |---|---|
+> | `ut334a` (default) | The UT334A port: platform code in `platform.io/src/fm33/`, docs and tools in `ut334a/`. Recommended build: commit `17a570d`. Build and flash from here. |
+> | `ut334a-diag-pulsewidth` | Bench-only diagnostic build (the `ut334a` code as of commit `ea159cd`, plus a GM pulse-width histogram in RAM, read over SWD). Used to investigate the tube pulse width; not for everyday use. |
+> | `main` | Upstream Rad Pro as copied from [Gissio/radpro](https://github.com/Gissio/radpro), without the port. `ut334a` branches from upstream commit `c745480`. |
 
 [![Rad Pro Simulator - Try me!](https://gissio.github.io/radpro-simulator/radpro-title-tryme.png)](https://gissio.github.io/radpro-simulator/)
 
@@ -31,7 +39,7 @@ On the **UNI-T UT334A**, Rad Pro lets you:
 
 ### UT334A port status
 
-Tested on one unit (last update 2026-11-06, fork commit `4e50c23`, the recommended build; later commits on this
+Tested on one unit (last update 2026-11-06, fork commit `17a570d`, the recommended build; later commits on this
 branch only change documentation or revert an experiment):
 
 * Working: boot and power on/off, keys, GM counting, pulse click and LED, alert LED and alarm tone (also from
