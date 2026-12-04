@@ -135,7 +135,7 @@ holding a hand near the GM tube gives false counts (hundreds to thousands of CPM
 through USB ground and your body. Don't take readings in that setup: run on battery, from a phone (OTG), or with
 the laptop charger unplugged. Test with a terminal: `GET deviceId` + Enter answers `OK UNI-T UT334A;...`.
 Tested 2026-10-27 with an FTDI adapter (`GET deviceId`, `GET tubeSensitivity`, `GET datalog`). Builds before
-fork commit `e3d48fd` used UART0 (PA13/PA14, no tracks on the board) instead.
+fork commit `ead1176` used UART0 (PA13/PA14, no tracks on the board) instead.
 
 ## Restoring the stock firmware
 `tools/fm33_flash.sh flash <your dump>.bin --erase-it --no-nrst` (≈ 23 min; Rad Pro leaves SWD free, so no NRST

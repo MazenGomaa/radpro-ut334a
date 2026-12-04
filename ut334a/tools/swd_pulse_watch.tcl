@@ -1,4 +1,4 @@
-# Read-only live pulse counter watch for Rad Pro fork 35a5c5b (addresses from its ELF; recheck after a reflash).
+# Read-only live pulse counter watch for Rad Pro fork 0c6c24e (addresses from its ELF; recheck after a reflash).
 #   openocd -f fm33-stlink.cfg -c "init; source tools/swd_pulse_watch.tcl"
 # Read-only: wait for USB unplug (PA9=0), then plug (PA9=1), then sample the pulse counter for 60 s.
 proc rd {a} { return [fm33_rd32 $a] }

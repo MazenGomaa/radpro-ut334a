@@ -3,6 +3,7 @@
 Everything here only reads `backup/ut334a_stock_1.bin`; nothing talks to the device.
 
 ## Installed (outside the project)
+`%USERPROFILE%\tools` = the folder where Ghidra and the JDK are unpacked (keep it outside the repo).
 - Ghidra 12.2: `%USERPROFILE%\tools\ghidra_12.2_PUBLIC` (SHA-256 matched release notes). Needs **JDK 25**:
   portable Temurin `%USERPROFILE%\tools\jdk-25.0.4.1+1` (checksum matched). System JDK 21 is too old.
 - Unicorn 2.1.4 (`pip install --user unicorn`), capstone 5.0.7.
