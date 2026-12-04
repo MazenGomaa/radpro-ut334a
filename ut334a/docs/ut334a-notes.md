@@ -976,3 +976,7 @@ Every stock ISR and driver (`analysis/ghidra/`, disassembly checked where the de
   `17a570d`, `35a5c5b` -> `0c6c24e`, U5 `19f1009` -> `ea159cd`, `40cce52` -> `cbc7fbf`, diag `10eb340` -> `11797c9`,
   `ecf3159` -> `9289444`. Re-forked from Gissio/radpro as MazenGomaa/radpro-ut334a (public, fork link restored).
   Fork README: new "Branches in this fork" table.
+- Pushed `ut334a` (`66e4cd3`) and `ut334a-diag-pulsewidth` (`11797c9`), default branch `ut334a`; a fresh clone from
+  GitHub has no user name in any commit and only the noreply address on fork commits. Local `radpro/` backed up
+  (bundle, outside the repo), then reset to the new `origin` branches; `upstream` remote kept. A docs sync is now a
+  no-op. URGENT.md done and removed.
